@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Label au-dessus d'un champ -->
+    <style name="NewslyLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">@color/newsly_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Champ blanc arrondi avec fine bordure grise, sans label flottant -->
+    <style name="NewslyInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/newsly_white</item>
+        <item name="boxStrokeColor">@color/newsly_primary</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="android:textColorHint">#919194</item>
+        <item name="android:textColor">@color/newsly_text</item>
+
+    </style>
+
+    <style name="ThemeOverlay.NewslyTopicChip" parent="ThemeOverlay.Material3">
+        <item name="colorSecondaryContainer">@color/newsly_primary</item>
+        <item name="colorOnSecondaryContainer">@color/newsly_white</item>
+        <item name="colorOnSurfaceVariant">@color/newsly_text</item>
+        <item name="colorOutline">@color/newsly_input_stroke</item>
+    </style>
+    <!--  Thème local des chips de langue : violet clair + texte violet quand sélectionné  -->
+    <style name="ThemeOverlay.NewslyLangChip" parent="ThemeOverlay.Material3">
+        <item name="colorSecondaryContainer">@color/newsly_primary_light</item>
+        <item name="colorOnSecondaryContainer">@color/newsly_primary</item>
+        <item name="colorSurface">@color/newsly_white</item>
+        <item name="colorOnSurface">@color/newsly_text</item>
+        <item name="colorOnSurfaceVariant">@color/newsly_text</item>
+        <item name="colorOutline">@color/newsly_input_stroke</item>
+    </style>
+    <style name="NewslyTopicChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:theme">@style/ThemeOverlay.NewslyTopicChip</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:checkable">true</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipCornerRadius">22dp</item>
+        <item name="chipStartPadding">12dp</item>
+        <item name="chipEndPadding">12dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">4dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">false</item>
+        <item name="rippleColor">@android:color/transparent</item>
+    </style>
+    <style name="NewslyLangChip" parent="NewslyTopicChip">
+        <item name="android:theme">@style/ThemeOverlay.NewslyLangChip</item>
+    </style>
+
+</resources>

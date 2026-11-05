@@ -1,0 +1,6 @@
+warning: in the working copy of 'app/src/main/res/values/colors_newsly.xml', LF will be replaced by CRLF the next time Git touches it
+ app/src/main/AndroidManifest.xml          | 28 [32m+++++++++++++++++++++++++[m[31m---[m
+ app/src/main/res/values/colors_newsly.xml | 11 [32m++++++++[m[31m---[m
+ app/src/main/res/values/strings.xml       |  3 [31m---[m
+ app/src/main/res/values/themes.xml        |  9 [31m---------[m
+ 4 files changed, 33 insertions(+), 18 deletions(-)

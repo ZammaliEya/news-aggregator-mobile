@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="newsly_background">#F4F4F8</color>
+    <color name="newsly_primary">#5B3FD9</color>
+    <color name="newsly_primary_light">#ECE9FD</color>
+    <color name="newsly_text">#14142B</color>
+    <color name="newsly_text_secondary">#6B6B80</color>
+    <color name="newsly_input_stroke">#E3E3EC</color>
+    <color name="newsly_white">#FFFFFF</color>
+</resources>

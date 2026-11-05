@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Newsly</string>
+    <string name="newsly_register_headline">Un fil d\'actualité qui vous ressemble</string>
+    <string name="newsly_register_subtitle">Toutes vos sources au même endroit, avec un résumé de chaque article.</string>
+
+    <string name="newsly_label_name">Nom</string>
+    <string name="newsly_label_email">Adresse e-mail</string>
+    <string name="newsly_label_password">Mot de passe</string>
+    <string name="newsly_label_confirm_password">Confirm Password</string>
+
+    <string name="newsly_hint_name">Votre nom</string>
+    <string name="newsly_hint_email">nom@exemple.com</string>
+    <string name="newsly_hint_password">8 caractères minimum</string>
+    <string name="newsly_hint_confirm_password">Re-enter your password</string>
+
+    <string name="newsly_btn_register">Créer mon compte</string>
+    <string name="newsly_have_account">Déjà un compte ?</string>
+    <string name="newsly_go_login">Se connecter</string>
+
+    <!--  interests  -->
+    <string name="interests_step">ÉTAPE 2 SUR 2</string>
+    <string name="interests_title">Que voulez-vous suivre ?</string>
+    <string name="interests_subtitle">Choisissez au moins trois thèmes. Vous pourrez les modifier depuis votre profil.</string>
+    <string name="interests_language_label">Langue des articles</string>
+    <string name="interests_btn_continue">Continuer</string>
+    <string name="interests_error_min_topics">Choisissez au moins trois thèmes</string>
+    <!--  Thèmes  -->
+    <string name="topic_technologie">Technologie</string>
+    <string name="topic_politique">Politique</string>
+    <string name="topic_economie">Économie</string>
+    <string name="topic_sport">Sport</string>
+    <string name="topic_science">Science</string>
+    <string name="topic_culture">Culture</string>
+    <string name="topic_sante">Santé</string>
+    <string name="topic_environnement">Environnement</string>
+    <string name="topic_international">International</string>
+    <string name="topic_education">Éducation</string>
+    <string name="topic_societe">Société</string>
+    <!--  Langues  -->
+    <string name="lang_fr">Français</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">English</string>
+
+    <string name="newsly_login_headline">Content de vous revoir</string>
+    <string name="newsly_login_subtitle">Connectez-vous pour retrouver votre fil d\'actualité.</string>
+    <string name="newsly_login_hint_password">Votre mot de passe</string>
+    <string name="newsly_btn_login">Se connecter</string>
+    <string name="newsly_no_account">Pas encore de compte ?</string>
+    <string name="newsly_go_register">Créer un compte</string>
+    <string name="newsly_forgot_password">Mot de passe oublié ?</string>
+
+    <string name="newsly_btn_logout">Déconnexion</string>
+
+    <string name="forgot_password_title">Mot de passe oublié ?</string>
+    <string name="forgot_password_description">Saisissez votre adresse e-mail pour recevoir un code de vérification.</string>
+    <string name="forgot_password_email_hint">Adresse e-mail</string>
+    <string name="forgot_password_send_code">Envoyer le code</string>
+    <string name="forgot_password_code_hint">Code de vérification</string>
+    <string name="forgot_password_new_password_hint">Nouveau mot de passe</string>
+    <string name="forgot_password_reset_button">Réinitialiser le mot de passe</string>
+
+    <string name="forgot_email_required">Veuillez saisir votre adresse e-mail.</string>
+    <string name="forgot_code_required">Veuillez saisir le code reçu.</string>
+    <string name="forgot_password_required">Veuillez saisir un nouveau mot de passe.</string>
+    <string name="forgot_request_error">Une erreur est survenue. Vérifiez vos informations.</string>
+    <string name="forgot_reset_success">Votre mot de passe a été modifié avec succès.</string>
+    <string name="forgot_request_sent">Demande traitée. Vérifiez votre boîte mail.</string>
+    <string name="forgot_invalid_data">Une erreur est survenue. Vérifiez vos informations.</string>
+</resources>
