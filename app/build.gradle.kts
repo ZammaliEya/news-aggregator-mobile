@@ -51,12 +51,15 @@ dependencies {
     // MVVM - ViewModel and LiveData
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)
-
-// Coroutines
+    // Coroutines
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-
-// Retrofit - Communication with Spring Boot
+    // Retrofit - Communication with Spring Boot
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    // Fragments
+    implementation(libs.androidx.fragment.ktx)
+    // Navigation Component
+    implementation(libs.androidx.navigation.fragment.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
 }

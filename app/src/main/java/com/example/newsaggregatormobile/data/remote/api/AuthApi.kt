@@ -40,5 +40,6 @@ interface AuthApi {
     suspend fun resetPassword(
         @Body request: ResetPasswordRequest
     ): Map<String, String>
-}
 
+
+}

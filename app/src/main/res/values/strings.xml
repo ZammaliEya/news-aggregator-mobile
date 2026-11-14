@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forgot_confirm_password_hint">Confirmer votre mot de passe</string>
+    <string name="v_rifier_mon_adresse_e_mail">Vérifier mon adresse e-mail</string>
+    <string name="renvoyer_le_code">Renvoyer le code</string>
+</resources>
