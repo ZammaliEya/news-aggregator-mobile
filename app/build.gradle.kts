@@ -62,4 +62,8 @@ dependencies {
     // Navigation Component
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
+    // Pagination
+    implementation(libs.androidx.paging.runtime.ktx)
+    // Chargement des images
+    implementation(libs.glide)
 }

@@ -72,6 +72,16 @@
             android:id="@+id/action_homeFragment_to_loginFragment"
             app:destination="@id/loginFragment" />
 
+        <action
+            android:id="@+id/action_homeFragment_to_changePasswordFragment"
+            app:destination="@id/changePasswordFragment" />
+
     </fragment>
+
+    <!-- Change Password -->
+    <fragment
+        android:id="@+id/changePasswordFragment"
+        android:name="com.example.newsaggregatormobile.ui.account.ChangePasswordFragment"
+        android:label="Change Password" />
 
 </navigation>

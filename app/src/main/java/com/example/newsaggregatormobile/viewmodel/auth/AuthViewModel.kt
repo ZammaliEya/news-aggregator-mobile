@@ -13,6 +13,7 @@ import com.example.newsaggregatormobile.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import retrofit2.HttpException
+import android.util.Log
 
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     private val _loginResult = MutableLiveData<LoginResponse?>()
@@ -38,21 +39,23 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     var registrationPassword: String? = null
 
     // Récupérer le message d'erreur envoyé par Spring Boot
+    // Récupérer le message d'erreur envoyé par Spring Boot
     private fun getErrorMessage(exception: Exception): String {
+        Log.e("AuthVM", "Erreur: ${exception::class.java.simpleName} - ${exception.message}", exception)
+
         if (exception is HttpException) {
             val errorBody = exception.response()
                 ?.errorBody()
                 ?.string()
 
             if (!errorBody.isNullOrBlank()) {
-
-                try {
-                    return JSONObject(errorBody).optString(
+                return try {
+                    JSONObject(errorBody).optString(
                         "message",
                         "Une erreur est survenue."
                     )
                 } catch (e: Exception) {
-                    return "Une erreur est survenue."
+                    "Une erreur est survenue."
                 }
             }
         }

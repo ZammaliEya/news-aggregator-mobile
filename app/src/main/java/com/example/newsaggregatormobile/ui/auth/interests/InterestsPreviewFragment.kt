@@ -72,7 +72,7 @@ class InterestsPreviewFragment : Fragment() {
                 topics.forEach { topic ->
                     val chip = Chip(requireContext()).apply {
                         text = topic.name
-                        tag = topic.code
+                        tag = topic.id
                         isCheckable = true
                         isChecked = false
                         chipBackgroundColor = ColorStateList(
@@ -137,28 +137,13 @@ class InterestsPreviewFragment : Fragment() {
     }
 
     private fun continueRegistration() {
-        val selectedTopicCodes = (0 until binding.chipGroupTopics.childCount)
-            .map {
-                binding.chipGroupTopics.getChildAt(it) as Chip
-            }
+        val selectedIds = (0 until binding.chipGroupTopics.childCount)
+            .map { binding.chipGroupTopics.getChildAt(it) as Chip }
             .filter { it.isChecked }
             .mapNotNull { it.tag as? String }
 
-        val selectedLanguage = when (binding.chipGroupLanguage.checkedChipId) {
-            R.id.chipLangFr -> "fr"
-            R.id.chipLangAr -> "ar"
-            R.id.chipLangEn -> "en"
-            else -> null
-        }
-
-        if (selectedTopicCodes.size < 3) {
+        if (selectedIds.size < 3) {
             showError("Veuillez sélectionner au moins 3 centres d'intérêt.")
-            return
-        }
-
-        // Vérifier la langue
-        if (selectedLanguage == null) {
-            showError("Veuillez sélectionner une langue.")
             return
         }
 
@@ -171,8 +156,14 @@ class InterestsPreviewFragment : Fragment() {
             return
         }
         binding.tvError.visibility = View.GONE
-        val request = RegisterRequest(name = name, email = email, password = password, topicCodes = selectedTopicCodes, language = selectedLanguage)
-        viewModel.register(request)
+        viewModel.register(
+            RegisterRequest(
+                name = name,
+                email = email,
+                password = password,
+                categoryIds = selectedIds
+            )
+        )
     }
 
     private fun observeViewModel() {

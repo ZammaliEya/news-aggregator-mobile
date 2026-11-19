@@ -7,4 +7,8 @@
     <color name="newsly_text_secondary">#6B6B80</color>
     <color name="newsly_input_stroke">#E3E3EC</color>
     <color name="newsly_white">#FFFFFF</color>
+    <color name="newsly_hero">#2B2A5C</color>
+    <color name="newsly_pill_bg">#EDEAFE</color>
+    <color name="newsly_thumb_bg">#E9E6FB</color>
+    <color name="newsly_hero_overlay">#CC1B1A40</color>
 </resources>
