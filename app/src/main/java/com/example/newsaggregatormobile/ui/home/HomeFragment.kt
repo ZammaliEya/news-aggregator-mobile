@@ -39,7 +39,7 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: HomeViewModel by viewModels {
-        HomeViewModelFactory(ArticleRepository(RetrofitClient.articlesApi))
+        HomeViewModelFactory(ArticleRepository(RetrofitClient.articlesApi), RetrofitClient.accountApi)
     }
 
     private val adapter = ArticleAdapter { article -> openArticle(article) }
@@ -60,6 +60,7 @@ class HomeFragment : Fragment() {
         observeLoadState()
         setupListeners()
         setupHeader()
+        observeProfile()
     }
     private fun setupHeader() {
         val formatter = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
@@ -107,6 +108,15 @@ class HomeFragment : Fragment() {
         binding.btnChangePassword.setOnClickListener {
             findNavController().navigate(R.id.changePasswordFragment)
         }
+        binding.btnSearch.setOnClickListener {
+            if (binding.editSearch.visibility == View.GONE) {
+                binding.editSearch.visibility = View.VISIBLE
+                binding.editSearch.requestFocus()
+            } else {
+                binding.editSearch.visibility = View.GONE
+                binding.editSearch.text.clear()
+            }
+        }
     }
 
     private fun logout() {
@@ -141,6 +151,37 @@ class HomeFragment : Fragment() {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {
             showMessage(R.string.newsly_no_browser)
+        }
+    }
+
+    private fun observeProfile() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.profile.collectLatest { profile ->
+                    if (profile != null) {
+                        displayCategories(profile.categories)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun displayCategories(categories: List<String>) {
+        binding.chipGroupCategories.removeAllViews()
+        categories.forEach { categoryName ->
+            val chip = com.google.android.material.chip.Chip(requireContext()).apply {
+                text = categoryName
+                isClickable = false
+                isCheckable = false
+                setTextColor(
+                    resources.getColor(R.color.newsly_primary, requireContext().theme)
+                )
+                chipBackgroundColor =
+                    android.content.res.ColorStateList.valueOf(
+                        resources.getColor(R.color.newsly_white, requireContext().theme)
+                    )
+            }
+            binding.chipGroupCategories.addView(chip)
         }
     }
 

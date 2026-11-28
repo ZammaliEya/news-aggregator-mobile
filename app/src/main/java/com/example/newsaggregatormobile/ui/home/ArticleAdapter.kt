@@ -65,7 +65,7 @@ class ArticleAdapter(private val onReadClick: (Article) -> Unit) :
             b.textCategory.text = article.categoryName.orEmpty()
             b.textCategory.isVisible = !article.categoryName.isNullOrBlank()
             loadImage(b.imageArticle, article.imageUrl)
-            b.btnReadOriginal.setOnClickListener { onReadClick(article) }
+            b.btnSummary.setOnClickListener { onReadClick(article) }
             b.root.setOnClickListener { onReadClick(article) }
         }
     }

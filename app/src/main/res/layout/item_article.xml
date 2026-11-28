@@ -2,9 +2,13 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/newsly_white"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
@@ -17,9 +21,10 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
+        <!-- Vignette -->
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="88dp"
-            android:layout_height="88dp"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             app:cardBackgroundColor="@color/newsly_thumb_bg"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp">
@@ -32,6 +37,7 @@
                 android:scaleType="centerCrop" />
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Texte -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -43,10 +49,12 @@
                 android:id="@+id/textCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0.05"
                 android:textAllCaps="true"
                 android:textColor="@color/newsly_primary"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="ÉCONOMIE" />
 
             <TextView
                 android:id="@+id/textTitle"
@@ -54,10 +62,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:maxLines="3"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="2"
                 android:textColor="@color/newsly_text"
                 android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Les villes qui réinventent le travail de demain" />
 
             <TextView
                 android:id="@+id/textSummary"
@@ -67,7 +77,9 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textColor="@color/newsly_text_secondary"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="Résumé court de l'article" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -84,15 +96,20 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/newsly_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    tools:text="Le Quotidien · 4 min" />
 
                 <TextView
-                    android:id="@+id/btnReadOriginal"
+                    android:id="@+id/btnSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_pill"
-                    android:text="@string/newsly_read_short"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
                     android:textColor="@color/newsly_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />

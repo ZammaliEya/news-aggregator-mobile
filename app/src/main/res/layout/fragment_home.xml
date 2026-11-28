@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/newsly_background"
     android:orientation="vertical">
 
@@ -45,6 +46,17 @@
                 android:background="@drawable/bg_circle_button"
                 android:contentDescription="@string/newsly_desc_logout"
                 android:src="@drawable/ic_logout" />
+
+            <ImageButton
+                android:id="@+id/btnSearch"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Rechercher un article"
+                android:padding="10dp"
+                android:src="@drawable/ic_search"
+                />
         </LinearLayout>
 
         <TextView
@@ -65,6 +77,38 @@
             android:textColor="@color/newsly_text"
             android:textSize="26sp"
             android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editSearch"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_search"
+            android:hint="@string/rechercher_un_article"
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:inputType="text"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="8dp"
+            android:visibility="gone" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategories"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:chipSpacingHorizontal="8dp" />
+
+        </HorizontalScrollView>
+
+
     </LinearLayout>
 
     <FrameLayout

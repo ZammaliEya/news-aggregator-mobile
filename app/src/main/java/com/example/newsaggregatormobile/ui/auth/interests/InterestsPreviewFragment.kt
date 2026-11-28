@@ -1,7 +1,6 @@
 package com.example.newsaggregatormobile.ui.auth.interests
 
 import android.content.Context
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,12 +12,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import com.example.newsaggregatormobile.R
 import com.example.newsaggregatormobile.data.model.RegisterRequest
 import com.example.newsaggregatormobile.data.remote.RetrofitClient
 import com.example.newsaggregatormobile.data.repository.AuthRepository
 import com.example.newsaggregatormobile.databinding.FragmentInterestsNewslyBinding
-import androidx.navigation.navOptions
 import com.example.newsaggregatormobile.viewmodel.auth.AuthViewModel
 import com.example.newsaggregatormobile.viewmodel.auth.AuthViewModelFactory
 import com.google.android.material.chip.Chip
@@ -26,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class InterestsPreviewFragment : Fragment() {
+
     private var _binding: FragmentInterestsNewslyBinding? = null
     private val binding get() = _binding!!
 
@@ -53,7 +53,7 @@ class InterestsPreviewFragment : Fragment() {
 
         setupListeners()
         observeViewModel()
-        loadTopics()
+        loadCategories()
     }
 
     private fun setupListeners() {
@@ -62,19 +62,30 @@ class InterestsPreviewFragment : Fragment() {
         }
     }
 
-    private fun loadTopics() {
+    private fun loadCategories() {
         binding.progressBar.visibility = View.VISIBLE
         binding.tvError.visibility = View.GONE
+
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val topics = RetrofitClient.topicsApi.getTopics()
+                val response = RetrofitClient.categoryApi.getAllCategories()
+
+                if (!response.isSuccessful) {
+                    throw Exception("Erreur HTTP : ${response.code()}")
+                }
+
+                val categories = response.body()
+                    ?: throw Exception("Aucune catégorie reçue.")
+
                 binding.chipGroupTopics.removeAllViews()
-                topics.forEach { topic ->
+
+                categories.forEach { category ->
                     val chip = Chip(requireContext()).apply {
-                        text = topic.name
-                        tag = topic.id
+                        text = category.name
+                        tag = category.id
                         isCheckable = true
                         isChecked = false
+
                         chipBackgroundColor = ColorStateList(
                             arrayOf(
                                 intArrayOf(android.R.attr.state_checked),
@@ -91,6 +102,7 @@ class InterestsPreviewFragment : Fragment() {
                                 )
                             )
                         )
+
                         setTextColor(
                             ColorStateList(
                                 arrayOf(
@@ -109,27 +121,35 @@ class InterestsPreviewFragment : Fragment() {
                                 )
                             )
                         )
+
                         chipStrokeColor = ColorStateList.valueOf(
                             ContextCompat.getColor(
                                 requireContext(),
                                 R.color.newsly_input_stroke
                             )
                         )
+
                         chipStrokeWidth =
                             resources.displayMetrics.density
+
                         chipCornerRadius =
                             22f * resources.displayMetrics.density
+
                         chipMinHeight =
                             44f * resources.displayMetrics.density
+
                         textSize = 14f
                     }
+
                     binding.chipGroupTopics.addView(chip)
                 }
 
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                showError("Impossible de charger les centres d'intérêt. Vérifiez votre connexion.")
+                showError(
+                    "Impossible de charger les catégories. Vérifiez votre connexion."
+                )
             } finally {
                 _binding?.progressBar?.visibility = View.GONE
             }
@@ -137,13 +157,31 @@ class InterestsPreviewFragment : Fragment() {
     }
 
     private fun continueRegistration() {
-        val selectedIds = (0 until binding.chipGroupTopics.childCount)
-            .map { binding.chipGroupTopics.getChildAt(it) as Chip }
-            .filter { it.isChecked }
-            .mapNotNull { it.tag as? String }
 
-        if (selectedIds.size < 3) {
-            showError("Veuillez sélectionner au moins 3 centres d'intérêt.")
+        val selectedCategoryIds =
+            (0 until binding.chipGroupTopics.childCount)
+                .map {
+                    binding.chipGroupTopics.getChildAt(it) as Chip
+                }
+                .filter { it.isChecked }
+                .mapNotNull { it.tag as? String }
+
+        if (selectedCategoryIds.size < 3) {
+            showError("Veuillez sélectionner au moins 3 catégories.")
+            return
+        }
+
+        val selectedLanguage = when (
+            binding.chipGroupLanguage.checkedChipId
+        ) {
+            R.id.chipLangFr -> "fr"
+            R.id.chipLangAr -> "ar"
+            R.id.chipLangEn -> "en"
+            else -> null
+        }
+
+        if (selectedLanguage == null) {
+            showError("Veuillez sélectionner une langue.")
             return
         }
 
@@ -151,22 +189,32 @@ class InterestsPreviewFragment : Fragment() {
         val email = viewModel.registrationEmail
         val password = viewModel.registrationPassword
 
-        if (name.isNullOrBlank() || email.isNullOrBlank() || password.isNullOrBlank()) {
-            showError("Informations d'inscription introuvables. Veuillez recommencer.")
+        if (
+            name.isNullOrBlank() ||
+            email.isNullOrBlank() ||
+            password.isNullOrBlank()
+        ) {
+            showError(
+                "Informations d'inscription introuvables. Veuillez recommencer."
+            )
             return
         }
+
         binding.tvError.visibility = View.GONE
+
         viewModel.register(
             RegisterRequest(
                 name = name,
                 email = email,
                 password = password,
-                categoryIds = selectedIds
+                categoryIds = selectedCategoryIds,
+                language = selectedLanguage
             )
         )
     }
 
     private fun observeViewModel() {
+
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             binding.btnContinue.isEnabled = !loading
             binding.progressBar.visibility =
@@ -181,10 +229,12 @@ class InterestsPreviewFragment : Fragment() {
 
         viewModel.registrationResult.observe(viewLifecycleOwner) { response ->
             if (response != null) {
+
                 val prefs = requireActivity().getSharedPreferences(
                     "newsly_session",
                     Context.MODE_PRIVATE
                 )
+
                 prefs.edit()
                     .putString("token", response.token)
                     .putString("name", response.name)
@@ -192,11 +242,17 @@ class InterestsPreviewFragment : Fragment() {
                     .putString("role", response.role)
                     .apply()
 
-                Toast.makeText(requireContext(), "Inscription réussie ! Bienvenue ${response.name}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Inscription réussie ! Bienvenue ${response.name}",
+                    Toast.LENGTH_LONG
+                ).show()
+
                 viewModel.clearRegistrationResult()
 
                 findNavController().navigate(
-                    R.id.action_interests_preview_fragment_to_home_fragment,                    null,
+                    R.id.action_interests_preview_fragment_to_home_fragment,
+                    null,
                     navOptions {
                         popUpTo(R.id.loginFragment) {
                             inclusive = true

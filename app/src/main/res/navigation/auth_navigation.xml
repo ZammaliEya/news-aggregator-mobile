@@ -84,4 +84,21 @@
         android:name="com.example.newsaggregatormobile.ui.account.ChangePasswordFragment"
         android:label="Change Password" />
 
+    <!-- Save -->
+    <fragment
+        android:id="@+id/savedFragment"
+        android:name="com.example.newsaggregatormobile.ui.saved.SavedFragment"
+        android:label="Sauvegardés" />
+
+    <!-- Offline -->
+    <fragment
+        android:id="@+id/offlineFragment"
+        android:name="com.example.newsaggregatormobile.ui.offline.OfflineFragment"
+        android:label="Hors ligne" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.newsaggregatormobile.ui.profile.ProfileFragment"
+        android:label="Profil" />
+
 </navigation>

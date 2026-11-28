@@ -1,6 +1,6 @@
 package com.example.newsaggregatormobile.data.model
 
-data class Topic(
+data class Category(
     val id: String,
     val name: String
 )
