@@ -63,6 +63,7 @@
         android:label="Forgot Password" />
 
     <!-- Home -->
+    <!-- Home -->
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.example.newsaggregatormobile.ui.home.HomeFragment"
@@ -75,6 +76,10 @@
         <action
             android:id="@+id/action_homeFragment_to_changePasswordFragment"
             app:destination="@id/changePasswordFragment" />
+
+        <action
+            android:id="@+id/action_homeFragment_to_articleDetailsFragment"
+            app:destination="@id/articleDetailsFragment" />
 
     </fragment>
 
@@ -100,5 +105,15 @@
         android:id="@+id/profileFragment"
         android:name="com.example.newsaggregatormobile.ui.profile.ProfileFragment"
         android:label="Profil" />
+
+    <!-- Article Details -->
+    <fragment
+        android:id="@+id/articleDetailsFragment"
+        android:name="com.example.newsaggregatormobile.ui.details.ArticleDetailsFragment"
+        android:label="Article Details">
+
+    </fragment>
+
+
 
 </navigation>

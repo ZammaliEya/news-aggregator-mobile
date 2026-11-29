@@ -1,10 +1,19 @@
+
 package com.example.newsaggregatormobile.ui.home
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+
+import androidx.annotation.StringRes
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -14,35 +23,51 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
+
 import com.example.newsaggregatormobile.R
+import com.example.newsaggregatormobile.data.model.Article
+import com.example.newsaggregatormobile.data.model.ReaderProfile
 import com.example.newsaggregatormobile.data.remote.RetrofitClient
 import com.example.newsaggregatormobile.data.repository.ArticleRepository
 import com.example.newsaggregatormobile.databinding.FragmentHomeBinding
+import com.example.newsaggregatormobile.util.NetworkUtils
 import com.example.newsaggregatormobile.viewmodel.home.HomeViewModel
 import com.example.newsaggregatormobile.viewmodel.home.HomeViewModelFactory
+
+import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
+
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import android.util.Log
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import androidx.annotation.StringRes
-import com.example.newsaggregatormobile.data.model.Article
-import com.example.newsaggregatormobile.util.NetworkUtils
-import com.google.android.material.snackbar.Snackbar
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class HomeFragment : Fragment() {
+
+    // --------------------------------------------------
+    // 1. Variables et ViewModel
+    // --------------------------------------------------
+
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: HomeViewModel by viewModels {
-        HomeViewModelFactory(ArticleRepository(RetrofitClient.articlesApi), RetrofitClient.accountApi)
+        HomeViewModelFactory(
+            ArticleRepository(RetrofitClient.articlesApi),
+            RetrofitClient.accountApi
+        )
     }
 
-    private val adapter = ArticleAdapter { article -> openArticle(article) }
+    private val adapter = ArticleAdapter(
+        onArticleClick = { article ->
+            openArticleDetails(article)
+        },
+        onOriginalClick = { article ->
+            openArticle(article)
+        }
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,55 +81,48 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
+        setupHeader()
+        setupListeners()
         observeArticles()
         observeLoadState()
-        setupListeners()
-        setupHeader()
         observeProfile()
     }
-    private fun setupHeader() {
-        val formatter = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
-        binding.textDate.text = LocalDate.now().format(formatter).uppercase(Locale.FRENCH)
+
+    override fun onDestroyView() {
+        binding.recyclerArticles.adapter = null
+        super.onDestroyView()
+        _binding = null
     }
+
+    // Afficher la date
+    private fun setupHeader() {
+        val formatter = DateTimeFormatter.ofPattern(
+            "EEEE d MMMM",
+            Locale.FRENCH
+        )
+        binding.textDate.text =
+            LocalDate.now().format(formatter).uppercase(Locale.FRENCH)
+    }
+
+    // Configurer la liste des articles
     private fun setupRecyclerView() {
         binding.recyclerArticles.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerArticles.adapter =
-            adapter.withLoadStateFooter(ArticleLoadStateAdapter { adapter.retry() })
+            adapter.withLoadStateFooter(
+                ArticleLoadStateAdapter {
+                    adapter.retry()
+                }
+            )
     }
 
-    private fun observeArticles() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.articles.collectLatest { adapter.submitData(it) }
-            }
-        }
-    }
-
-    private fun observeLoadState() {
-        adapter.addLoadStateListener { states ->
-            val b = _binding ?: return@addLoadStateListener
-            val refresh = states.refresh
-
-            if (refresh is LoadState.Error) {
-                Log.e(
-                    "FeedVM",
-                    "Erreur fil: ${refresh.error::class.java.simpleName} - ${refresh.error.message}",
-                    refresh.error
-                )
-            }
-
-            val isEmpty = refresh is LoadState.NotLoading && adapter.itemCount == 0
-
-            b.progressInitial.isVisible = refresh is LoadState.Loading && adapter.itemCount == 0
-            b.layoutError.isVisible = refresh is LoadState.Error && adapter.itemCount == 0
-            b.textEmpty.isVisible = isEmpty
-            b.recyclerArticles.isVisible = !isEmpty
-        }
-    }
-
+    // Configurer les boutons
     private fun setupListeners() {
-        binding.btnLogout.setOnClickListener { logout() }
-        binding.buttonRetry.setOnClickListener { adapter.retry() }
+        binding.btnLogout.setOnClickListener {
+            logout()
+        }
+        binding.buttonRetry.setOnClickListener {
+            adapter.retry()
+        }
         binding.btnChangePassword.setOnClickListener {
             findNavController().navigate(R.id.changePasswordFragment)
         }
@@ -119,25 +137,153 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun logout() {
-        val prefs = requireActivity().getSharedPreferences("newsly_session", Context.MODE_PRIVATE)
-        prefs.edit().clear().apply()
-        val navController = findNavController()
-        if (!navController.popBackStack(R.id.loginFragment, false)) {
-            navController.navigate(R.id.loginFragment)
+    // Observer les articles avec Paging
+    private fun observeArticles() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.articles.collectLatest { pagingData ->
+                    adapter.submitData(pagingData)
+                }
+            }
         }
     }
 
-    override fun onDestroyView() {
-        binding.recyclerArticles.adapter = null
-        super.onDestroyView()
-        _binding = null
-    }
-    private fun openArticle(article: Article) {
-        val uri = article.link?.trim()?.takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }
+    // Observer les états de chargement
+    private fun observeLoadState() {
+        adapter.addLoadStateListener { states ->
+            val b = _binding ?: return@addLoadStateListener
+            val refresh = states.refresh
 
-        // On n'ouvre que du http(s) : jamais un autre type de lien venu d'un flux RSS
-        if (uri == null || (uri.scheme != "http" && uri.scheme != "https")) {
+            if (refresh is LoadState.Error) {
+                Log.e(
+                    "FeedVM",
+                    "Erreur fil: ${refresh.error::class.java.simpleName} - ${refresh.error.message}",
+                    refresh.error
+                )
+            }
+            val isEmpty = refresh is LoadState.NotLoading && adapter.itemCount == 0
+            b.progressInitial.isVisible = refresh is LoadState.Loading && adapter.itemCount == 0
+            b.layoutError.isVisible = refresh is LoadState.Error && adapter.itemCount == 0
+            b.textEmpty.isVisible = isEmpty
+            b.recyclerArticles.isVisible = !isEmpty
+        }
+    }
+
+
+    // Récupérer le profil du lecteur
+    private fun observeProfile() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                viewModel.profile.collectLatest { profile ->
+                    if (profile != null) {
+                        displayCategories(profile)
+                    }
+                }
+            }
+        }
+    }
+
+    // Afficher les catégories dynamiques
+    private fun displayCategories(profile: ReaderProfile) {
+        val chipGroup = binding.chipGroupCategories
+        chipGroup.removeAllViews()
+        chipGroup.isSingleSelection = true
+        val primaryColor = resources.getColor(
+            R.color.newsly_text,
+            requireContext().theme
+        )
+        val whiteColor = resources.getColor(
+            R.color.newsly_white,
+            requireContext().theme
+        )
+
+        // Fonction pour créer une chip
+        fun createChip(label: String, categoryId: String?) {
+            val chip = Chip(requireContext()).apply {
+                id = View.generateViewId()
+                text = label
+                isCheckable = true
+                isClickable = true
+
+                shapeAppearanceModel = shapeAppearanceModel
+                    .toBuilder()
+                    .setAllCornerSizes(50f)
+                    .build()
+
+                // Couleur selon la sélection
+                chipBackgroundColor = ColorStateList(
+                    arrayOf(
+                        intArrayOf(android.R.attr.state_checked),
+                        intArrayOf()
+                    ),
+                    intArrayOf(primaryColor, whiteColor)
+                )
+                setTextColor(
+                    ColorStateList(
+                        arrayOf(
+                            intArrayOf(android.R.attr.state_checked),
+                            intArrayOf()
+                        ),
+                        intArrayOf(whiteColor, primaryColor)
+                    )
+                )
+                // Filtrer les articles au clic
+                setOnClickListener {
+                    viewModel.selectCategory(categoryId)
+                }
+            }
+            chipGroup.addView(chip)
+        }
+
+        // Première chip : toutes les catégories
+        createChip("Toutes", null)
+        // Chips des catégories préférées du lecteur
+        profile.categories.forEachIndexed { index, categoryName ->
+            val categoryId = profile.categoryIds.getOrNull(index)
+                ?: return@forEachIndexed
+
+            createChip(categoryName, categoryId)
+        }
+        // Sélectionner "Toutes" au démarrage
+        val firstChip = chipGroup.getChildAt(0) as? Chip
+
+        firstChip?.let {
+            chipGroup.check(it.id)
+        }
+        viewModel.selectCategory(null)
+    }
+
+    // 7. Navigation vers les détails d'un article
+    private fun openArticleDetails(article: Article) {
+        val bundle = bundleOf(
+            "articleTitle" to article.title,
+            "articleDescription" to article.description,
+            "articleContent" to article.content,
+            "articleImage" to article.imageUrl,
+            "articleDate" to article.publishedAt,
+            "articleSource" to article.sourceName,
+            "articleCategory" to article.categoryName,
+            "articleLink" to article.link
+        )
+        findNavController().navigate(
+            R.id.action_homeFragment_to_articleDetailsFragment,
+            bundle
+        )
+    }
+
+    // 8. Ouverture de l'article original
+    private fun openArticle(article: Article) {
+        val uri = article.link
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { Uri.parse(it) }
+
+        // On accepte uniquement les liens HTTP et HTTPS
+        if (
+            uri == null ||
+            (uri.scheme != "http" && uri.scheme != "https")
+        ) {
             showMessage(R.string.newsly_link_unavailable)
             return
         }
@@ -154,38 +300,27 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun observeProfile() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.profile.collectLatest { profile ->
-                    if (profile != null) {
-                        displayCategories(profile.categories)
-                    }
-                }
-            }
+    //  Déconnexion
+    private fun logout() {
+        val prefs = requireActivity().getSharedPreferences(
+            "newsly_session",
+            Context.MODE_PRIVATE
+        )
+        prefs.edit().clear().apply()
+        val navController = findNavController()
+        if (!navController.popBackStack(R.id.loginFragment, false)) {
+            navController.navigate(R.id.loginFragment)
         }
     }
 
-    private fun displayCategories(categories: List<String>) {
-        binding.chipGroupCategories.removeAllViews()
-        categories.forEach { categoryName ->
-            val chip = com.google.android.material.chip.Chip(requireContext()).apply {
-                text = categoryName
-                isClickable = false
-                isCheckable = false
-                setTextColor(
-                    resources.getColor(R.color.newsly_primary, requireContext().theme)
-                )
-                chipBackgroundColor =
-                    android.content.res.ColorStateList.valueOf(
-                        resources.getColor(R.color.newsly_white, requireContext().theme)
-                    )
-            }
-            binding.chipGroupCategories.addView(chip)
-        }
-    }
-
+    //  Affichage des messages
     private fun showMessage(@StringRes message: Int) {
-        _binding?.root?.let { Snackbar.make(it, message, Snackbar.LENGTH_LONG).show() }
+        _binding?.root?.let { root ->
+            Snackbar.make(
+                root,
+                message,
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
     }
 }

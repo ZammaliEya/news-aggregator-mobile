@@ -16,17 +16,26 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 
-class ArticleAdapter(private val onReadClick: (Article) -> Unit) :
-    PagingDataAdapter<Article, RecyclerView.ViewHolder>(DIFF) {
+class ArticleAdapter(
+    private val onArticleClick: (Article) -> Unit,
+    private val onOriginalClick: (Article) -> Unit
+): PagingDataAdapter<Article, RecyclerView.ViewHolder>(DIFF) {
 
     override fun getItemViewType(position: Int) = if (position == 0) TYPE_HERO else TYPE_ITEM
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == TYPE_HERO) {
-            HeroHolder(ItemArticleHeroBinding.inflate(inflater, parent, false), onReadClick)
+            HeroHolder(
+                ItemArticleHeroBinding.inflate(inflater, parent, false),
+                onArticleClick,
+                onOriginalClick
+            )
         } else {
-            ItemHolder(ItemArticleBinding.inflate(inflater, parent, false), onReadClick)
+            ItemHolder(
+                ItemArticleBinding.inflate(inflater, parent, false),
+                onArticleClick
+            )
         }
     }
 
@@ -40,23 +49,35 @@ class ArticleAdapter(private val onReadClick: (Article) -> Unit) :
 
     class HeroHolder(
         private val b: ItemArticleHeroBinding,
-        private val onReadClick: (Article) -> Unit
+        private val onArticleClick: (Article) -> Unit,
+        private val onOriginalClick: (Article) -> Unit
     ) : RecyclerView.ViewHolder(b.root) {
+
         fun bind(article: Article) {
             b.textTitle.text = article.title.orEmpty()
             b.textMeta.text = metaText(b.root.context, article)
             b.textCategory.text = article.categoryName.orEmpty()
             b.textCategory.isVisible = !article.categoryName.isNullOrBlank()
+
             loadImage(b.imageHero, article.imageUrl)
-            b.btnReadOriginal.setOnClickListener { onReadClick(article) }
-            b.root.setOnClickListener { onReadClick(article) }
+
+            // Ouvrir les détails de cet article
+            b.root.setOnClickListener {
+                onArticleClick(article)
+            }
+
+            // Ouvrir l'article original dans le navigateur
+            b.btnReadOriginal.setOnClickListener {
+                onOriginalClick(article)
+            }
         }
     }
 
     class ItemHolder(
         private val b: ItemArticleBinding,
-        private val onReadClick: (Article) -> Unit
+        private val onArticleClick: (Article) -> Unit
     ) : RecyclerView.ViewHolder(b.root) {
+
         fun bind(article: Article) {
             b.textTitle.text = article.title.orEmpty()
             b.textMeta.text = metaText(b.root.context, article)
@@ -64,9 +85,16 @@ class ArticleAdapter(private val onReadClick: (Article) -> Unit) :
             b.textSummary.isVisible = !article.description.isNullOrBlank()
             b.textCategory.text = article.categoryName.orEmpty()
             b.textCategory.isVisible = !article.categoryName.isNullOrBlank()
+
             loadImage(b.imageArticle, article.imageUrl)
-            b.btnSummary.setOnClickListener { onReadClick(article) }
-            b.root.setOnClickListener { onReadClick(article) }
+
+            b.btnSummary.setOnClickListener {
+                onArticleClick(article)
+            }
+
+            b.root.setOnClickListener {
+                onArticleClick(article)
+            }
         }
     }
 

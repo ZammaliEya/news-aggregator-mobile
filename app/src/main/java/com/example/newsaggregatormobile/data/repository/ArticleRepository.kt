@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.Flow
 
 class ArticleRepository(private val api: ArticlesApi) {
 
-    fun getFeed(): Flow<PagingData<Article>> = Pager(
+    fun getFeed(categoryId: String? = null): Flow<PagingData<Article>> = Pager(
         config = PagingConfig(pageSize = 20, initialLoadSize = 20, enablePlaceholders = false),
-        pagingSourceFactory = { ArticlesPagingSource(api) }
+        pagingSourceFactory = { ArticlesPagingSource(api,categoryId) }
     ).flow
 }

@@ -8,6 +8,7 @@ interface ArticlesApi {
     @GET("api/articles/feed")
     suspend fun getFeed(
         @Query("page") page: Int,
-        @Query("size") size: Int
+        @Query("size") size: Int,
+        @Query("categoryId") categoryId: String? = null
     ): ArticlePageResponse
 }
