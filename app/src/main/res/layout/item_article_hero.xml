@@ -85,5 +85,18 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Favori et signalement -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_pill">
+
+            <include
+                android:id="@+id/actions"
+                layout="@layout/view_article_actions" />
+        </FrameLayout>
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

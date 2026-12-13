@@ -9,15 +9,12 @@
         android:id="@+id/loginFragment"
         android:name="com.example.newsaggregatormobile.ui.auth.login.LoginFragment"
         android:label="Login">
-
         <action
             android:id="@+id/action_loginFragment_to_registerFragment"
             app:destination="@id/registerFragment" />
-
         <action
             android:id="@+id/action_loginFragment_to_forgotPasswordFragment"
             app:destination="@id/forgotPasswordFragment" />
-
     </fragment>
 
     <!-- Register -->
@@ -25,11 +22,9 @@
         android:id="@+id/registerFragment"
         android:name="com.example.newsaggregatormobile.ui.auth.register.RegisterFragment"
         android:label="Register">
-
         <action
             android:id="@+id/action_registerFragment_to_verifyEmailFragment"
             app:destination="@id/verifyEmailFragment" />
-
     </fragment>
 
     <!-- Verify Email -->
@@ -37,11 +32,9 @@
         android:id="@+id/verifyEmailFragment"
         android:name="com.example.newsaggregatormobile.ui.auth.verify.VerifyEmailFragment"
         android:label="Verify Email">
-
         <action
             android:id="@+id/action_verifyEmailFragment_to_interestsPreviewFragment"
             app:destination="@id/interestsPreviewFragment" />
-
     </fragment>
 
     <!-- Interests Preview -->
@@ -49,11 +42,9 @@
         android:id="@+id/interestsPreviewFragment"
         android:name="com.example.newsaggregatormobile.ui.auth.interests.InterestsPreviewFragment"
         android:label="Interests Preview">
-
         <action
             android:id="@+id/action_interests_preview_fragment_to_home_fragment"
             app:destination="@id/homeFragment" />
-
     </fragment>
 
     <!-- Forgot Password -->
@@ -63,24 +54,19 @@
         android:label="Forgot Password" />
 
     <!-- Home -->
-    <!-- Home -->
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.example.newsaggregatormobile.ui.home.HomeFragment"
         android:label="Home">
-
         <action
             android:id="@+id/action_homeFragment_to_loginFragment"
             app:destination="@id/loginFragment" />
-
         <action
             android:id="@+id/action_homeFragment_to_changePasswordFragment"
             app:destination="@id/changePasswordFragment" />
-
         <action
             android:id="@+id/action_homeFragment_to_articleDetailsFragment"
             app:destination="@id/articleDetailsFragment" />
-
     </fragment>
 
     <!-- Change Password -->
@@ -89,11 +75,15 @@
         android:name="com.example.newsaggregatormobile.ui.account.ChangePasswordFragment"
         android:label="Change Password" />
 
-    <!-- Save -->
+    <!-- Favoris -->
     <fragment
         android:id="@+id/savedFragment"
         android:name="com.example.newsaggregatormobile.ui.saved.SavedFragment"
-        android:label="Sauvegardés" />
+        android:label="Favoris">
+        <action
+            android:id="@+id/action_savedFragment_to_articleDetailsFragment"
+            app:destination="@id/articleDetailsFragment" />
+    </fragment>
 
     <!-- Offline -->
     <fragment
@@ -101,19 +91,19 @@
         android:name="com.example.newsaggregatormobile.ui.offline.OfflineFragment"
         android:label="Hors ligne" />
 
+    <!-- Profil -->
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.example.newsaggregatormobile.ui.profile.ProfileFragment"
-        android:label="Profil" />
+        android:label="Profil">
+        <action
+            android:id="@+id/action_profileFragment_to_changePasswordFragment"
+            app:destination="@id/changePasswordFragment" />
+    </fragment>
 
     <!-- Article Details -->
     <fragment
         android:id="@+id/articleDetailsFragment"
         android:name="com.example.newsaggregatormobile.ui.details.ArticleDetailsFragment"
-        android:label="Article Details">
-
-    </fragment>
-
-
-
+        android:label="Article Details" />
 </navigation>

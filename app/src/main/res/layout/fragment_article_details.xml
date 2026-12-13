@@ -17,25 +17,29 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Article image -->
+            <!-- Image principale -->
             <ImageView
                 android:id="@+id/imageHero"
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:background="@color/newsly_background"
+                android:layout_height="280dp"
+                android:background="@color/newsly_hero"
                 android:contentDescription="Image de l'article"
                 android:scaleType="centerCrop"
                 tools:src="@drawable/ic_launcher_background" />
 
+            <!-- Feuille de contenu qui chevauche l'image -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="-28dp"
+                android:background="@drawable/bg_sheet_top"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="20dp"
+                android:paddingStart="20dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="20dp"
                 android:paddingBottom="32dp">
 
-                <!-- Category -->
+                <!-- Catégorie -->
                 <TextView
                     android:id="@+id/textCategory"
                     android:layout_width="wrap_content"
@@ -47,115 +51,96 @@
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone"
+                    tools:text="Économie"
                     tools:visibility="visible" />
 
-                <!-- Article title -->
+                <!-- Titre -->
                 <TextView
                     android:id="@+id/textTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:lineSpacingExtra="3dp"
+                    android:lineSpacingExtra="4dp"
+                    android:textAlignment="textStart"
                     android:textColor="@color/newsly_text"
-                    android:textSize="25sp"
+                    android:textDirection="firstStrong"
+                    android:textSize="26sp"
                     android:textStyle="bold"
-                    tools:text="Titre de l'article" />
+                    tools:text="Les villes qui réinventent le travail de demain" />
 
-                <!-- Source and date -->
+                <!-- Source · date · temps de lecture -->
                 <TextView
                     android:id="@+id/textMeta"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:textColor="#888888"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/newsly_text_secondary"
                     android:textSize="13sp"
-                    tools:text="Source • 29 novembre 2026" />
+                    tools:text="Le Quotidien • 29 nov. 2026 • 3 min de lecture" />
 
-                <!-- Article description -->
-                <com.google.android.material.card.MaterialCardView
+                <!-- Favori et signalement -->
+                <include
+                    android:id="@+id/actions"
+                    layout="@layout/view_article_actions" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@color/newsly_input_stroke" />
+
+                <!-- Résumé (introduction) -->
+                <LinearLayout
+                    android:id="@+id/layoutSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    app:cardBackgroundColor="@color/newsly_white"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#ECE9F7"
-                    app:strokeWidth="1dp">
+                    android:layout_marginTop="20dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/newsly_primary" />
+
+                    <TextView
+                        android:id="@+id/textDescription"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="18dp">
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:lineSpacingExtra="5dp"
+                        android:textAlignment="textStart"
+                        android:textColor="@color/newsly_text"
+                        android:textDirection="firstStrong"
+                        android:textIsSelectable="true"
+                        android:textSize="17sp"
+                        tools:text="Résumé de l'article..." />
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="RÉSUMÉ"
-                            android:textColor="@color/newsly_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/textDescription"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:lineSpacingExtra="4dp"
-                            android:textColor="@color/newsly_text"
-                            android:textSize="15sp"
-                            tools:text="Résumé de l'article..." />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Full article content -->
-                <com.google.android.material.card.MaterialCardView
+                <!-- Contenu complet -->
+                <TextView
+                    android:id="@+id/textContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="@color/newsly_white"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="#ECE9F7"
-                    app:strokeWidth="1dp">
+                    android:layout_marginTop="20dp"
+                    android:lineSpacingExtra="8dp"
+                    android:textAlignment="textStart"
+                    android:textColor="@color/newsly_text"
+                    android:textDirection="firstStrong"
+                    android:textIsSelectable="true"
+                    android:textSize="17sp"
+                    tools:text="Le contenu complet de l'article sera affiché ici..." />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="18dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="CONTENU DE L'ARTICLE"
-                            android:textColor="@color/newsly_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/textContent"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:lineSpacingExtra="6dp"
-                            android:textColor="@color/newsly_text"
-                            android:textIsSelectable="true"
-                            android:textSize="16sp"
-                            tools:text="Le contenu complet de l'article sera affiché ici..." />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Save article for offline reading -->
+                <!-- Enregistrer hors ligne -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveOffline"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="28dp"
                     android:backgroundTint="@color/newsly_primary"
                     android:text="Enregistrer hors ligne"
                     android:textAllCaps="false"
@@ -164,37 +149,47 @@
                     android:textStyle="bold"
                     app:cornerRadius="26dp" />
 
-                <!-- Read original article -->
-                <TextView
+                <!-- Lire l'original -->
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnReadOriginal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="24dp"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
                     android:text="Lire l'article original"
+                    android:textAllCaps="false"
                     android:textColor="@color/newsly_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:padding="10dp" />
-
+                    app:cornerRadius="26dp"
+                    app:strokeColor="@color/newsly_primary" />
             </LinearLayout>
-
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Back button -->
+    <!-- Retour -->
     <ImageButton
         android:id="@+id/btnBack"
         android:layout_width="42dp"
         android:layout_height="42dp"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_circle_button"
         android:contentDescription="Retour"
         android:padding="10dp"
         android:src="@drawable/ic_back" />
 
+    <!-- Partager -->
+    <ImageButton
+        android:id="@+id/btnShare"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_gravity="end"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_circle_button"
+        android:contentDescription="Partager l'article"
+        android:padding="10dp"
+        android:src="@drawable/ic_share"
+        app:tint="@color/newsly_text" />
 </FrameLayout>

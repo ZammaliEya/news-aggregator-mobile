@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/newsly_background"
     android:orientation="vertical">
 
@@ -31,12 +31,13 @@
                 android:textStyle="bold" />
 
             <ImageButton
-                android:id="@+id/btnChangePassword"
+                android:id="@+id/btnSearch"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_circle_button"
-                android:contentDescription="@string/newsly_desc_change_password"
-                android:src="@drawable/ic_lock" />
+                android:contentDescription="Rechercher un article"
+                android:padding="11dp"
+                android:src="@drawable/ic_search" />
 
             <ImageButton
                 android:id="@+id/btnLogout"
@@ -46,17 +47,6 @@
                 android:background="@drawable/bg_circle_button"
                 android:contentDescription="@string/newsly_desc_logout"
                 android:src="@drawable/ic_logout" />
-
-            <ImageButton
-                android:id="@+id/btnSearch"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_circle_button"
-                android:contentDescription="Rechercher un article"
-                android:padding="10dp"
-                android:src="@drawable/ic_search"
-                />
         </LinearLayout>
 
         <TextView
@@ -84,30 +74,29 @@
             android:layout_height="48dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_search"
-            android:hint="@string/rechercher_un_article"
-            android:paddingHorizontal="16dp"
-            android:singleLine="true"
-            android:inputType="text"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="8dp"
+            android:hint="@string/rechercher_un_article"
+            android:inputType="text"
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
             android:visibility="gone" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:scrollbars="none"
-            android:overScrollMode="never">
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupCategories"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:singleLine="true"
-                app:chipSpacingHorizontal="8dp" />
+                app:chipSpacingHorizontal="8dp"
+                app:singleLine="true" />
 
         </HorizontalScrollView>
-
 
     </LinearLayout>
 

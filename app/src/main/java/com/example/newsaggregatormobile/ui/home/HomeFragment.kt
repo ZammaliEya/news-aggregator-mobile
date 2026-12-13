@@ -1,4 +1,3 @@
-
 package com.example.newsaggregatormobile.ui.home
 
 import android.content.ActivityNotFoundException
@@ -13,7 +12,6 @@ import android.view.View
 import android.view.ViewGroup
 
 import androidx.annotation.StringRes
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -29,8 +27,14 @@ import com.example.newsaggregatormobile.data.model.Article
 import com.example.newsaggregatormobile.data.model.ReaderProfile
 import com.example.newsaggregatormobile.data.remote.RetrofitClient
 import com.example.newsaggregatormobile.data.repository.ArticleRepository
+import com.example.newsaggregatormobile.data.repository.FavoriteRepository
 import com.example.newsaggregatormobile.databinding.FragmentHomeBinding
+import com.example.newsaggregatormobile.ui.common.observe
+import com.example.newsaggregatormobile.ui.common.observeMessages
+import com.example.newsaggregatormobile.ui.common.showReportDialog
+import com.example.newsaggregatormobile.ui.common.toDetailsBundle
 import com.example.newsaggregatormobile.util.NetworkUtils
+import com.example.newsaggregatormobile.viewmodel.favorite.ArticleActionsViewModel
 import com.example.newsaggregatormobile.viewmodel.home.HomeViewModel
 import com.example.newsaggregatormobile.viewmodel.home.HomeViewModelFactory
 
@@ -60,12 +64,14 @@ class HomeFragment : Fragment() {
         )
     }
 
+    private val actionsViewModel: ArticleActionsViewModel by viewModels()
+
     private val adapter = ArticleAdapter(
-        onArticleClick = { article ->
-            openArticleDetails(article)
-        },
-        onOriginalClick = { article ->
-            openArticle(article)
+        onArticleClick = { article -> openArticleDetails(article) },
+        onOriginalClick = { article -> openArticle(article) },
+        onFavoriteClick = { id -> actionsViewModel.toggle(id) },
+        onReportClick = { id ->
+            showReportDialog { reason -> actionsViewModel.report(id, reason) }
         }
     )
 
@@ -86,6 +92,15 @@ class HomeFragment : Fragment() {
         observeArticles()
         observeLoadState()
         observeProfile()
+        observe(actionsViewModel.ids) { adapter.favoriteIds = it }
+        observeMessages(actionsViewModel)
+    }
+
+    // Recharger au retour sur l'écran : état des favoris et articles masqués
+    override fun onResume() {
+        super.onResume()
+        actionsViewModel.refresh()
+        adapter.refresh()
     }
 
     override fun onDestroyView() {
@@ -122,9 +137,6 @@ class HomeFragment : Fragment() {
         }
         binding.buttonRetry.setOnClickListener {
             adapter.retry()
-        }
-        binding.btnChangePassword.setOnClickListener {
-            findNavController().navigate(R.id.changePasswordFragment)
         }
         binding.btnSearch.setOnClickListener {
             if (binding.editSearch.visibility == View.GONE) {
@@ -169,12 +181,10 @@ class HomeFragment : Fragment() {
         }
     }
 
-
     // Récupérer le profil du lecteur
     private fun observeProfile() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-
                 viewModel.profile.collectLatest { profile ->
                     if (profile != null) {
                         displayCategories(profile)
@@ -189,14 +199,8 @@ class HomeFragment : Fragment() {
         val chipGroup = binding.chipGroupCategories
         chipGroup.removeAllViews()
         chipGroup.isSingleSelection = true
-        val primaryColor = resources.getColor(
-            R.color.newsly_text,
-            requireContext().theme
-        )
-        val whiteColor = resources.getColor(
-            R.color.newsly_white,
-            requireContext().theme
-        )
+        val primaryColor = resources.getColor(R.color.newsly_text, requireContext().theme)
+        val whiteColor = resources.getColor(R.color.newsly_white, requireContext().theme)
 
         // Fonction pour créer une chip
         fun createChip(label: String, categoryId: String?) {
@@ -213,18 +217,12 @@ class HomeFragment : Fragment() {
 
                 // Couleur selon la sélection
                 chipBackgroundColor = ColorStateList(
-                    arrayOf(
-                        intArrayOf(android.R.attr.state_checked),
-                        intArrayOf()
-                    ),
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                     intArrayOf(primaryColor, whiteColor)
                 )
                 setTextColor(
                     ColorStateList(
-                        arrayOf(
-                            intArrayOf(android.R.attr.state_checked),
-                            intArrayOf()
-                        ),
+                        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                         intArrayOf(whiteColor, primaryColor)
                     )
                 )
@@ -256,19 +254,9 @@ class HomeFragment : Fragment() {
 
     // 7. Navigation vers les détails d'un article
     private fun openArticleDetails(article: Article) {
-        val bundle = bundleOf(
-            "articleTitle" to article.title,
-            "articleDescription" to article.description,
-            "articleContent" to article.content,
-            "articleImage" to article.imageUrl,
-            "articleDate" to article.publishedAt,
-            "articleSource" to article.sourceName,
-            "articleCategory" to article.categoryName,
-            "articleLink" to article.link
-        )
         findNavController().navigate(
             R.id.action_homeFragment_to_articleDetailsFragment,
-            bundle
+            article.toDetailsBundle()
         )
     }
 
@@ -280,10 +268,7 @@ class HomeFragment : Fragment() {
             ?.let { Uri.parse(it) }
 
         // On accepte uniquement les liens HTTP et HTTPS
-        if (
-            uri == null ||
-            (uri.scheme != "http" && uri.scheme != "https")
-        ) {
+        if (uri == null || (uri.scheme != "http" && uri.scheme != "https")) {
             showMessage(R.string.newsly_link_unavailable)
             return
         }
@@ -302,6 +287,7 @@ class HomeFragment : Fragment() {
 
     //  Déconnexion
     private fun logout() {
+        FavoriteRepository.clear()
         val prefs = requireActivity().getSharedPreferences(
             "newsly_session",
             Context.MODE_PRIVATE
@@ -316,11 +302,7 @@ class HomeFragment : Fragment() {
     //  Affichage des messages
     private fun showMessage(@StringRes message: Int) {
         _binding?.root?.let { root ->
-            Snackbar.make(
-                root,
-                message,
-                Snackbar.LENGTH_LONG
-            ).show()
+            Snackbar.make(root, message, Snackbar.LENGTH_LONG).show()
         }
     }
 }

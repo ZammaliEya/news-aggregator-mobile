@@ -4,7 +4,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.newsaggregatormobile.data.model.Category
 import com.example.newsaggregatormobile.data.model.ChangePasswordRequest
+import com.example.newsaggregatormobile.data.model.ReaderProfile
 import com.example.newsaggregatormobile.data.repository.AccountRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -21,6 +23,16 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
 
     private val _passwordChanged = MutableLiveData<Boolean?>()
     val passwordChanged: LiveData<Boolean?> = _passwordChanged
+
+    // --- Profil ---
+    private val _profile = MutableLiveData<ReaderProfile?>()
+    val profile: LiveData<ReaderProfile?> = _profile
+
+    private val _allCategories = MutableLiveData<List<Category>>(emptyList())
+    val allCategories: LiveData<List<Category>> = _allCategories
+
+    private val _categoriesSaved = MutableLiveData<Boolean?>()
+    val categoriesSaved: LiveData<Boolean?> = _categoriesSaved
 
     fun changePassword(oldPassword: String, newPassword: String) {
         viewModelScope.launch {
@@ -41,6 +53,60 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
 
     fun clearPasswordChanged() {
         _passwordChanged.value = null
+    }
+
+    fun loadProfile() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                _profile.value = repository.getProfile()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = parseError(e)
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun loadAllCategories() {
+        if (!_allCategories.value.isNullOrEmpty()) return
+        viewModelScope.launch {
+            try {
+                _allCategories.value = repository.getAllCategories()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = "Impossible de charger les catégories."
+            }
+        }
+    }
+
+    fun saveCategories(categoryIds: List<String>) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            try {
+                _profile.value = repository.updateCategories(categoryIds)
+                _categoriesSaved.value = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = parseError(e)
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun clearCategoriesSaved() {
+        _categoriesSaved.value = null
+    }
+
+    fun clearError() {
+        _errorMessage.value = null
     }
 
     private fun parseError(e: Exception): String {

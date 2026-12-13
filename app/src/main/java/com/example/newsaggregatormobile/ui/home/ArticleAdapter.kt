@@ -3,6 +3,7 @@ package com.example.newsaggregatormobile.ui.home
 import android.content.Context
 import android.text.format.DateUtils
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.paging.PagingDataAdapter
@@ -12,30 +13,34 @@ import com.bumptech.glide.Glide
 import com.example.newsaggregatormobile.data.model.Article
 import com.example.newsaggregatormobile.databinding.ItemArticleBinding
 import com.example.newsaggregatormobile.databinding.ItemArticleHeroBinding
+import com.example.newsaggregatormobile.ui.common.bindActions
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 
 class ArticleAdapter(
     private val onArticleClick: (Article) -> Unit,
-    private val onOriginalClick: (Article) -> Unit
-): PagingDataAdapter<Article, RecyclerView.ViewHolder>(DIFF) {
+    private val onOriginalClick: (Article) -> Unit,
+    private val onFavoriteClick: (String) -> Unit,
+    private val onReportClick: (String) -> Unit,
+    private val showHero: Boolean = true
+) : PagingDataAdapter<Article, RecyclerView.ViewHolder>(DIFF) {
 
-    override fun getItemViewType(position: Int) = if (position == 0) TYPE_HERO else TYPE_ITEM
+    var favoriteIds: Set<String> = emptySet()
+        set(value) {
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
+    override fun getItemViewType(position: Int) =
+        if (showHero && position == 0) TYPE_HERO else TYPE_ITEM
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == TYPE_HERO) {
-            HeroHolder(
-                ItemArticleHeroBinding.inflate(inflater, parent, false),
-                onArticleClick,
-                onOriginalClick
-            )
+            HeroHolder(ItemArticleHeroBinding.inflate(inflater, parent, false))
         } else {
-            ItemHolder(
-                ItemArticleBinding.inflate(inflater, parent, false),
-                onArticleClick
-            )
+            ItemHolder(ItemArticleBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -47,36 +52,32 @@ class ArticleAdapter(
         }
     }
 
-    class HeroHolder(
-        private val b: ItemArticleHeroBinding,
-        private val onArticleClick: (Article) -> Unit,
-        private val onOriginalClick: (Article) -> Unit
-    ) : RecyclerView.ViewHolder(b.root) {
+    private fun showActions(root: View, article: Article) {
+        val actions = root.findViewById<View>(com.example.newsaggregatormobile.R.id.actions)
+        val id = article.id
+        actions.isVisible = id != null
+        if (id != null) {
+            actions.bindActions(id in favoriteIds, { onFavoriteClick(id) }, { onReportClick(id) })
+        }
+    }
+
+    inner class HeroHolder(private val b: ItemArticleHeroBinding) :
+        RecyclerView.ViewHolder(b.root) {
 
         fun bind(article: Article) {
             b.textTitle.text = article.title.orEmpty()
             b.textMeta.text = metaText(b.root.context, article)
             b.textCategory.text = article.categoryName.orEmpty()
             b.textCategory.isVisible = !article.categoryName.isNullOrBlank()
-
             loadImage(b.imageHero, article.imageUrl)
-
-            // Ouvrir les détails de cet article
-            b.root.setOnClickListener {
-                onArticleClick(article)
-            }
-
-            // Ouvrir l'article original dans le navigateur
-            b.btnReadOriginal.setOnClickListener {
-                onOriginalClick(article)
-            }
+            showActions(b.root, article)
+            b.root.setOnClickListener { onArticleClick(article) }
+            b.btnReadOriginal.setOnClickListener { onOriginalClick(article) }
         }
     }
 
-    class ItemHolder(
-        private val b: ItemArticleBinding,
-        private val onArticleClick: (Article) -> Unit
-    ) : RecyclerView.ViewHolder(b.root) {
+    inner class ItemHolder(private val b: ItemArticleBinding) :
+        RecyclerView.ViewHolder(b.root) {
 
         fun bind(article: Article) {
             b.textTitle.text = article.title.orEmpty()
@@ -85,16 +86,10 @@ class ArticleAdapter(
             b.textSummary.isVisible = !article.description.isNullOrBlank()
             b.textCategory.text = article.categoryName.orEmpty()
             b.textCategory.isVisible = !article.categoryName.isNullOrBlank()
-
             loadImage(b.imageArticle, article.imageUrl)
-
-            b.btnSummary.setOnClickListener {
-                onArticleClick(article)
-            }
-
-            b.root.setOnClickListener {
-                onArticleClick(article)
-            }
+            showActions(b.root, article)
+            b.btnSummary.setOnClickListener { onArticleClick(article) }
+            b.root.setOnClickListener { onArticleClick(article) }
         }
     }
 
