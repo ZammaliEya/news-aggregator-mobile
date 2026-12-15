@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.example.newsaggregatormobile.data.remote.RetrofitClient
+import java.io.IOException
 
 class ArticleActionsViewModel : ViewModel() {
     val ids = FavoriteRepository.ids
@@ -47,6 +49,29 @@ class ArticleActionsViewModel : ViewModel() {
         } catch (e: HttpException) {
             if (e.code() != 409) throw e
             _message.value = "Vous avez déjà signalé cet article."
+        }
+    }
+
+    private val _summary = MutableStateFlow<String?>(null)
+    val summary = _summary.asStateFlow()
+
+    private val _summaryLoading = MutableStateFlow(false)
+    val summaryLoading = _summaryLoading.asStateFlow()
+
+    fun loadSummary(id: String) {
+        if (_summaryLoading.value) return
+        viewModelScope.launch {
+            _summaryLoading.value = true
+            try {
+                _summary.value = RetrofitClient.articlesApi.getSummary(id).summary
+            } catch (e: HttpException) {
+                _message.value = if (e.code() == 422) "Cet article est trop court pour être résumé."
+                else "Le résumé est indisponible pour le moment."
+            } catch (e: IOException) {
+                _message.value = "Connexion impossible ou délai dépassé."
+            } finally {
+                _summaryLoading.value = false
+            }
         }
     }
 

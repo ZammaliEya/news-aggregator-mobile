@@ -23,12 +23,13 @@
     <string name="newsly_read_short">Lire l\'article</string>
     <string name="newsly_desc_change_password">Changer le mot de passe</string>
     <string name="newsly_desc_logout">Se déconnecter</string>
-    <string name="mes_articles_sauvegard_s">Mes articles sauvegardés</string>
+    <string name="mes_articles_sauvegard_s">Mes articles favoris</string>
     <string name="accueil">Accueil</string>
-    <string name="sauvegard_s">Sauvegardés</string>
+    <string name="sauvegard_s">Favoris</string>
     <string name="hors_ligne">Hors ligne</string>
     <string name="profil">Profil</string>
     <string name="rechercher_un_article">Rechercher un article...</string>
     <string name="newsly_desc_search" />
     <string name="newsly_desc_notifications" />
+    <string name="newsly_no_favorites">Aucun favori pour le moment. Appuyez sur le cœur d\'un article pour l\'ajouter.</string>
 </resources>

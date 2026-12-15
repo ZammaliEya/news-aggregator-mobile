@@ -8,9 +8,11 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 
 import androidx.core.text.HtmlCompat
+import androidx.core.widget.NestedScrollView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -23,6 +25,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 
 import com.bumptech.glide.Glide
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.example.newsaggregatormobile.R
 import com.example.newsaggregatormobile.data.local.AppDatabase
 import com.example.newsaggregatormobile.data.model.Article
@@ -36,6 +39,7 @@ import com.example.newsaggregatormobile.viewmodel.favorite.ArticleActionsViewMod
 import com.example.newsaggregatormobile.viewmodel.offline.OfflineArticleViewModel
 import com.example.newsaggregatormobile.viewmodel.offline.OfflineArticleViewModelFactory
 
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -54,6 +58,8 @@ class ArticleDetailsFragment : Fragment() {
         val repository = OfflineArticleRepository(database.articleDao())
         OfflineArticleViewModelFactory(repository)
     }
+
+    private var summarySheet: BottomSheetDialog? = null
 
     // Favoris et signalement
     private val actionsViewModel: ArticleActionsViewModel by viewModels()
@@ -91,6 +97,39 @@ class ArticleDetailsFragment : Fragment() {
         }
         observeMessages(actionsViewModel)
         actionsViewModel.refresh()
+        setupSummary(id)
+    }
+
+    // Résumé généré par l'IA, affiché dans un panneau en bas de l'écran
+    private fun setupSummary(id: String) {
+        val padding = (24 * resources.displayMetrics.density).toInt()
+        val summaryText = TextView(requireContext()).apply {
+            setPadding(padding, padding, padding, padding * 2)
+            textSize = 17f
+            setLineSpacing(0f, 1.3f)
+            setTextColor(ContextCompat.getColor(requireContext(), R.color.newsly_text))
+        }
+        // Le panneau suit le thème sombre ou clair : on fixe un fond clair pour rester lisible
+        summaryText.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.newsly_white))
+        val sheet = BottomSheetDialog(requireContext()).apply {
+            setContentView(NestedScrollView(requireContext()).apply { addView(summaryText) })
+        }
+        summarySheet = sheet
+
+        binding.btnAiSummary.visibility = View.VISIBLE
+        binding.btnAiSummary.setOnClickListener {
+            if (actionsViewModel.summary.value == null) actionsViewModel.loadSummary(id)
+            sheet.show()
+        }
+
+        val state = combine(actionsViewModel.summary, actionsViewModel.summaryLoading) { s, l -> s to l }
+        observe(state) { (summary, loading) ->
+            summaryText.text = when {
+                summary != null -> "✨ Résumé IA\n\n$summary"
+                loading -> "Génération du résumé en cours…"
+                else -> "Résumé indisponible. Fermez puis réessayez."
+            }
+        }
     }
 
     // Place les boutons sous la barre d'état, quelle que soit sa hauteur
@@ -315,6 +354,8 @@ class ArticleDetailsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        summarySheet?.dismiss()
+        summarySheet = null
         super.onDestroyView()
         _binding = null
     }

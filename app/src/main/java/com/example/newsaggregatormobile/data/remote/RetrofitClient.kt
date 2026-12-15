@@ -1,6 +1,7 @@
 package com.example.newsaggregatormobile.data.remote
 
 import android.content.Context
+import java.util.concurrent.TimeUnit
 import com.example.newsaggregatormobile.data.remote.api.ArticlesApi
 import com.example.newsaggregatormobile.data.remote.api.AuthApi
 import okhttp3.OkHttpClient
@@ -23,6 +24,9 @@ object RetrofitClient {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            // Le modèle d'IA peut mettre du temps à répondre
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
             .addInterceptor(AuthInterceptor {
                 appContext
                     ?.getSharedPreferences("newsly_session", Context.MODE_PRIVATE)
