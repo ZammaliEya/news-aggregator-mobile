@@ -96,8 +96,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             binding.tvAvatar.text = initialsOf(profile.name)
             binding.tvHeaderName.text = profile.name
             binding.tvHeaderEmail.text = profile.email
-            binding.tvLanguageBadge.text = languageLabel
-            binding.tvLanguageBadge.visibility = View.VISIBLE
+
 
             val count = profile.categories.size
             binding.tvCountBadge.text = if (count > 1) "$count catégories" else "$count catégorie"
@@ -106,7 +105,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             // Informations
             binding.tvName.text = profile.name
             binding.tvEmail.text = profile.email
-            binding.tvLanguage.text = languageLabel
 
             if (!isEditing) renderReadOnlyCategories()
         }

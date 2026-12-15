@@ -171,20 +171,6 @@ class InterestsPreviewFragment : Fragment() {
             return
         }
 
-        val selectedLanguage = when (
-            binding.chipGroupLanguage.checkedChipId
-        ) {
-            R.id.chipLangFr -> "fr"
-            R.id.chipLangAr -> "ar"
-            R.id.chipLangEn -> "en"
-            else -> null
-        }
-
-        if (selectedLanguage == null) {
-            showError("Veuillez sélectionner une langue.")
-            return
-        }
-
         val name = viewModel.registrationName
         val email = viewModel.registrationEmail
         val password = viewModel.registrationPassword
@@ -202,13 +188,14 @@ class InterestsPreviewFragment : Fragment() {
 
         binding.tvError.visibility = View.GONE
 
+        // La langue n'est plus demandée : français par défaut
         viewModel.register(
             RegisterRequest(
                 name = name,
                 email = email,
                 password = password,
                 categoryIds = selectedCategoryIds,
-                language = selectedLanguage
+                language = DEFAULT_LANGUAGE
             )
         )
     }
@@ -271,5 +258,9 @@ class InterestsPreviewFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val DEFAULT_LANGUAGE = "fr"
     }
 }

@@ -9,7 +9,7 @@ import com.example.newsaggregatormobile.data.model.SendRegistrationCodeRequest
 import com.example.newsaggregatormobile.data.model.VerifyRegistrationCodeRequest
 import retrofit2.http.Body
 import retrofit2.http.POST
-
+import com.example.newsaggregatormobile.data.model.VerifyResetCodeRequest
 interface AuthApi {
     @POST("api/auth/send-registration-code")
     suspend fun sendRegistrationCode(
@@ -40,6 +40,7 @@ interface AuthApi {
     suspend fun resetPassword(
         @Body request: ResetPasswordRequest
     ): Map<String, String>
-
+    @POST("api/auth/verify-reset-code")
+    suspend fun verifyResetCode(@Body request: VerifyResetCodeRequest)
 
 }

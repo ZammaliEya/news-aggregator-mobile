@@ -47,11 +47,31 @@
             app:destination="@id/homeFragment" />
     </fragment>
 
-    <!-- Forgot Password -->
+    <!-- Forgot Password : étape 1 (e-mail) -->
     <fragment
         android:id="@+id/forgotPasswordFragment"
         android:name="com.example.newsaggregatormobile.ui.auth.forgotpassword.ForgotPasswordFragment"
-        android:label="Forgot Password" />
+        android:label="Forgot Password">
+        <action
+            android:id="@+id/action_forgotPasswordFragment_to_verifyResetCodeFragment"
+            app:destination="@id/verifyResetCodeFragment" />
+    </fragment>
+
+    <!-- Forgot Password : étape 2 (vérification du code) -->
+    <fragment
+        android:id="@+id/verifyResetCodeFragment"
+        android:name="com.example.newsaggregatormobile.ui.auth.forgotpassword.VerifyResetCodeFragment"
+        android:label="Verify Reset Code">
+        <action
+            android:id="@+id/action_verifyResetCodeFragment_to_resetPasswordFragment"
+            app:destination="@id/resetPasswordFragment" />
+    </fragment>
+
+    <!-- Forgot Password : étape 3 (nouveau mot de passe) -->
+    <fragment
+        android:id="@+id/resetPasswordFragment"
+        android:name="com.example.newsaggregatormobile.ui.auth.forgotpassword.ResetPasswordFragment"
+        android:label="Reset Password" />
 
     <!-- Home -->
     <fragment
@@ -67,6 +87,9 @@
         <action
             android:id="@+id/action_homeFragment_to_articleDetailsFragment"
             app:destination="@id/articleDetailsFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_chatFragment"
+            app:destination="@id/chatFragment" />
     </fragment>
 
     <!-- Change Password -->
@@ -106,4 +129,10 @@
         android:id="@+id/articleDetailsFragment"
         android:name="com.example.newsaggregatormobile.ui.details.ArticleDetailsFragment"
         android:label="Article Details" />
+
+    <!-- Chatbot -->
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.newsaggregatormobile.ui.chat.ChatFragment"
+        android:label="Chat" />
 </navigation>

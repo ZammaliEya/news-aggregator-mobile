@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 
 import androidx.annotation.StringRes
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -65,6 +66,9 @@ class HomeFragment : Fragment() {
     }
 
     private val actionsViewModel: ArticleActionsViewModel by viewModels()
+
+    // Identifiants des catégories du lecteur, transmis au chatbot
+    private var categoryIds: List<String> = emptyList()
 
     private val adapter = ArticleAdapter(
         onArticleClick = { article -> openArticleDetails(article) },
@@ -135,6 +139,9 @@ class HomeFragment : Fragment() {
         binding.btnLogout.setOnClickListener {
             logout()
         }
+        binding.fabChat.setOnClickListener {
+            openChat()
+        }
         binding.buttonRetry.setOnClickListener {
             adapter.retry()
         }
@@ -196,6 +203,8 @@ class HomeFragment : Fragment() {
 
     // Afficher les catégories dynamiques
     private fun displayCategories(profile: ReaderProfile) {
+        categoryIds = profile.categoryIds.toList()
+
         val chipGroup = binding.chipGroupCategories
         chipGroup.removeAllViews()
         chipGroup.isSingleSelection = true
@@ -252,7 +261,7 @@ class HomeFragment : Fragment() {
         viewModel.selectCategory(null)
     }
 
-    // 7. Navigation vers les détails d'un article
+    // Navigation vers les détails d'un article
     private fun openArticleDetails(article: Article) {
         findNavController().navigate(
             R.id.action_homeFragment_to_articleDetailsFragment,
@@ -260,7 +269,15 @@ class HomeFragment : Fragment() {
         )
     }
 
-    // 8. Ouverture de l'article original
+    // Navigation vers le chatbot
+    private fun openChat() {
+        findNavController().navigate(
+            R.id.action_homeFragment_to_chatFragment,
+            bundleOf("categoryIds" to categoryIds.toTypedArray())
+        )
+    }
+
+    // Ouverture de l'article original
     private fun openArticle(article: Article) {
         val uri = article.link
             ?.trim()
